@@ -10,20 +10,6 @@ Arcade Vault: platform to play games online and compete for high scores. UI and 
 
 The project follows Spec Driven Design with the `/spec` and `/spec-impl` skills from [Klerith/fernando-skills](https://github.com/Klerith/fernando-skills) (install: `npx skills@latest add Klerith/fernando-skills`).
 
-## Commands
-
-```bash
-npm run dev        # dev server, http://localhost:3000
-npm run build      # production build
-npm run start      # serve the build
-npm run lint       # ESLint (build does not lint)
-npx tsc --noEmit   # type check
-```
-
-No test framework is configured.
-
-`npm run lint` currently also lints the design templates under `public/resources/` and fails on them. To check app code only: `npx eslint app`.
-
 ## Current state
 
 `app/` is still the `create-next-app` starter (App Router). The product itself exists only as a design prototype in `public/resources/resources/templates/`, to be ported into `app/`. `public/resources/__MACOSX/` is zip-extraction junk; ignore it.
@@ -43,3 +29,6 @@ A static SPA (`Arcade Vault.html`) using React and Babel from a CDN. It is a vis
 - `next.config.ts` enables `cacheComponents` and `partialPrefetching`: data is dynamic by default, caching is opt-in with `use cache`, the `runtime` segment config is unsupported, and routes stay mounted (hidden via React `<Activity>`) after navigating away, so component state survives.
 - Tailwind v4 runs through the `@tailwindcss/turbopack` loader (configured in `next.config.ts`), not PostCSS. Theme tokens live in `app/globals.css` under `@theme`; there is no `tailwind.config`.
 - Import alias `@/*` maps to the repo root.
+
+## Skills
+Usa siempre /frontend-design para diseñar la interfaz de usuario.
