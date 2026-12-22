@@ -1,6 +1,6 @@
 # SPEC 01 — MVP visual screens
 
-> **Status:** Draft
+> **Status:** Approved
 > **Depends on:** none
 > **Date:** 2026-12-22
 > **Objective:** Port every screen of the Arcade Vault prototype in `references/templates/` to App Router routes, with mock interactions and no real game.
