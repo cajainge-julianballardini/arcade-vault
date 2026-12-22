@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import Link from "next/link";
 import type { Game } from "@/lib/games";
+import { saveScore } from "@/lib/storage";
 import { useUser } from "@/lib/use-user";
 
 const LIVES = 3;
@@ -11,21 +12,38 @@ export function GamePlayer({ game }: { game: Game }) {
   const { user } = useUser();
   const [score, setScore] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [over, setOver] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [typedName, setTypedName] = useState<string | null>(null);
 
-  const name = user?.name ?? "INVITADO";
+  const name = typedName ?? user?.name ?? "INVITADO";
   const level = 1 + Math.floor(score / 2500);
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || over) return;
     const timer = setInterval(() => setScore((s) => s + Math.floor(10 + Math.random() * 90)), 220);
     return () => clearInterval(timer);
-  }, [paused]);
+  }, [paused, over]);
+
+  const restart = () => {
+    setScore(0);
+    setPaused(false);
+    setOver(false);
+    setSaved(false);
+  };
+  const save = () => {
+    saveScore({ game: game.id, score, name });
+    setSaved(true);
+  };
 
   // cacheComponents mantiene la ruta montada (<Activity>) al salir: se reinicia la partida.
   useLayoutEffect(() => {
     return () => {
       setScore(0);
       setPaused(false);
+      setOver(false);
+      setSaved(false);
+      setTypedName(null);
     };
   }, []);
 
@@ -40,6 +58,7 @@ export function GamePlayer({ game }: { game: Game }) {
         </div>
         <div className="hud-actions">
           <button className="btn yellow" onClick={() => setPaused((p) => !p)}>{paused ? "REANUDAR" : "PAUSA"}</button>
+          <button className="btn magenta" onClick={() => setOver(true)}>FIN</button>
           <Link className="btn ghost" href={`/juegos/${game.id}`}>SALIR</Link>
         </div>
       </div>
@@ -68,6 +87,33 @@ export function GamePlayer({ game }: { game: Game }) {
           <span>CARGA · 1MB</span>
         </div>
       </div>
+
+      {over && (
+        <div className="modal-bd">
+          <div className="modal">
+            <h2>FIN DEL JUEGO</h2>
+            <div className="final-label">PUNTUACIÓN FINAL</div>
+            <div className="final">{score.toLocaleString("es-ES")}</div>
+            {!saved ? (
+              <div className="input-row">
+                <input
+                  value={name}
+                  onChange={(e) => setTypedName(e.target.value.toUpperCase().slice(0, 10))}
+                  placeholder="TUS INICIALES"
+                  aria-label="Tus iniciales"
+                />
+                <button className="btn yellow" onClick={save}>GUARDAR PUNTUACIÓN</button>
+              </div>
+            ) : (
+              <div className="toast-saved">▸ PUNTUACIÓN GUARDADA_</div>
+            )}
+            <div className="actions">
+              <button className="btn" onClick={restart}>JUGAR DE NUEVO</button>
+              <Link className="btn magenta" href="/">VOLVER AL VAULT</Link>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
